@@ -76,7 +76,7 @@ const SignInScreen = () => {
 								bottomSheetRef={bottomSheetRef}
 							/>
 							<Text className="text-center text-light-txtcolor-200 dark:text-dark-txtcolor-200">
-								You must bo{' '}
+								You must be{' '}
 								<Text className="font-semibold text-light-txtcolor-secondary dark:text-dark-txtcolor-secondary">
 									at least 16 years old
 								</Text>{' '}

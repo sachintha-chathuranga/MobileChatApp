@@ -6,7 +6,6 @@
 		"development": {
 			"distribution": "internal",
 			"developmentClient": true,
-			"environment": "development",
 			"android": {
 				"gradleCommand": ":app:assembleRelease",
 				"buildType": "apk"
@@ -14,13 +13,11 @@
 		},
 		"preview": {
 			"distribution": "internal",
-			"environment": "preview",
 			"android": {
 				"buildType": "apk"
 			}
 		},
 		"production": {
-			"environment": "production",
 			"autoIncrement": true,
 			"android": {
 			"buildType": "app-bundle"}
