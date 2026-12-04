@@ -22,11 +22,11 @@ export const sendEmailOTP = async (email: string) => {
 };
 
 export const checkPhoneNumber = async (axiosPrivate: Axios, phone: string) => {
-	return await axiosPrivate.get(`users/phone/${phone}`);
+	return await axiosPrivate.get(`auth/phone/${phone}`);
 };
 
 export const checkEmail = async (axiosPrivate: Axios, email: string) => {
-	return await axiosPrivate.get(`users/email/${email}`);
+	return await axiosPrivate.get(`auth/email/${email}`);
 };
 
 export const verifyOTP = async (phone: string, otp: string) => {
@@ -55,7 +55,7 @@ export const logOutCall = async (userId: number) => {
 };
 
 export const userUpdateCall = async (axiosPrivate: Axios, userDetails: UpdateUser) => {
-	return await axiosPrivate.put(`users/mobile/`, userDetails);
+	return await axiosPrivate.put(`users/mobile`, userDetails);
 };
 // export const userDeleteCall = async (axiosPrivate, userCredintial) => {
 // 	try {
