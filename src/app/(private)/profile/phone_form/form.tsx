@@ -6,7 +6,6 @@ import {Country} from '@/src/constants/types';
 import {CONSTANT, COUNTRIES} from '@/src/constants/values';
 import {useAuth} from '@/src/context/authContext';
 import {useTheme} from '@/src/context/themeContext';
-import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import {checkPhoneNumber, sendPhoneOTP} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
 import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
@@ -24,7 +23,6 @@ const PhoneUpdateScreen = () => {
 	const router = useRouter();
 	const [isValide, setIsValide] = useState(false);
 	const bottomSheetRef = useRef<BottomSheet>(null);
-	const axiosPrivate = useAxiosPrivate();
 	const {user} = useAuth();
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 	const {theme} = useTheme();
@@ -34,7 +32,7 @@ const PhoneUpdateScreen = () => {
 			return Alert.alert('Message', 'Please Enter your new phone number.');
 		}
 		setChecking((prev) => (prev = true));
-		checkPhoneNumber(axiosPrivate, phone)
+		checkPhoneNumber(phone)
 			.then((checkRes) => {
 				setSending((prev) => (prev = true));
 				sendPhoneOTP(phone)

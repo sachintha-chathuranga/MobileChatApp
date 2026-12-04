@@ -3,7 +3,6 @@ import SubmitButton from '@/src/components/SubmitButton';
 import {Colors} from '@/src/constants/theme';
 import {useAuth} from '@/src/context/authContext';
 import {useTheme} from '@/src/context/themeContext';
-import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import {checkEmail, sendEmailOTP} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
 import {useRouter} from 'expo-router';
@@ -55,7 +54,6 @@ const ChangeEmailScreen = () => {
 	const [error, setError] = useState('');
 	const {user} = useAuth();
 	const [emailInput, setInput] = useState(user?.email ?? '');
-	const axiosPrivate = useAxiosPrivate();
 	const {theme} = useTheme();
 
 	const validateEmail = (email: string): boolean => {
@@ -84,7 +82,7 @@ const ChangeEmailScreen = () => {
 		if (emailInput === user?.phone) return Alert.alert('Message', 'Please Enter your new email address.');
 
 		setChecking(true);
-		checkEmail(axiosPrivate, emailInput)
+		checkEmail(emailInput)
 			.then((checkRes) => {
 				setSending(true);
 				sendEmailOTP(emailInput)
