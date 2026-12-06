@@ -1,5 +1,5 @@
 import Loading from '@/src/components/Loading';
-import {CropBackPath, ThemeType, UpdateUser} from '@/src/constants/types';
+import {CropBackPath, UpdateUser} from '@/src/constants/types';
 import {useAuth} from '@/src/context/authContext';
 import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import {userUpdateCall} from '@/src/services/apiCalls';
@@ -8,11 +8,12 @@ import {SaveFormat, useImageManipulator} from 'expo-image-manipulator';
 import {Asset, requestPermissionsAsync} from 'expo-media-library';
 import {router, useLocalSearchParams} from 'expo-router';
 import {useCallback, useMemo, useState} from 'react';
-import {Alert, Image, ImageSource, Text, View, useWindowDimensions} from 'react-native';
+import {Image, ImageSource, Text, View, useWindowDimensions} from 'react-native';
 import {GestureDetector, GestureHandlerRootView, usePanGesture} from 'react-native-gesture-handler';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../context/themeContext';
+import {AppAlert} from '../services/appAlert';
 import handleError from '../services/errorHandler';
 import {getImageUri} from '../services/store';
 
@@ -126,7 +127,7 @@ const ImageCropper = () => {
 			const permission = await requestPermissionsAsync(true);
 
 			if (!permission.granted) {
-				Alert.alert('Permission required', 'Allow photo library access to save the image.');
+				AppAlert.alert('Permission required', 'Allow photo library access to save the image.');
 				return;
 			}
 
@@ -142,28 +143,23 @@ const ImageCropper = () => {
 				setUser({...user, profil_pic: savedImageUri});
 			}
 			setSaving(false);
-			Alert.alert(
-				'Success',
-				'Image saved to your gallery!',
-				[
-					{
-						text: 'OK',
-						onPress: () =>
-							router.dismissTo({
-								pathname: dissmissPath,
-								params: {
-									img_uri: savedImageUri,
-									name: user?.fname + ' ' + user?.lname,
-									editable: 'true',
-								},
-							}),
-					},
-				],
-				{userInterfaceStyle: theme as ThemeType}
-			);
+			AppAlert.alert('Success', 'Image saved to your gallery!', [
+				{
+					text: 'OK',
+					onPress: () =>
+						router.dismissTo({
+							pathname: dissmissPath,
+							params: {
+								img_uri: savedImageUri,
+								name: user?.fname + ' ' + user?.lname,
+								editable: 'true',
+							},
+						}),
+				},
+			]);
 		} catch (error) {
 			setSaving(false);
-			handleError(error, theme);
+			handleError(error);
 		}
 	}, [imageWidth, imageHeight, IMAGE_WIDTH, IMAGE_HEIGHT]);
 

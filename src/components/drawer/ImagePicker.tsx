@@ -1,8 +1,9 @@
+import {AppAlert} from '@/src/services/appAlert';
 import {setImageUri} from '@/src/services/store';
 import * as ImagePicker from 'expo-image-picker';
 import {router} from 'expo-router';
 import {useCallback, useState} from 'react';
-import {Alert, View} from 'react-native';
+import {View} from 'react-native';
 import {CropBackPath, CropPath} from '../../constants/types';
 import IconCard from '../IconCard';
 import Loading from '../Loading';
@@ -26,7 +27,7 @@ const ImagePickerComponent: React.FC<ImagePickerProps> = ({redirectPath, dissmis
 			const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
 			if (!permissionResult.granted) {
-				Alert.alert('Permission required', 'Permission to access the media library is required.');
+				AppAlert.alert('Permission required', 'Permission to access the media library is required.');
 				return;
 			}
 
@@ -53,7 +54,7 @@ const ImagePickerComponent: React.FC<ImagePickerProps> = ({redirectPath, dissmis
 				});
 			}
 		} catch (error: any) {
-			Alert.alert('Gallery Error', error?.message);
+			AppAlert.alert('Gallery Error', error?.message);
 		}
 	}, []);
 
@@ -65,7 +66,7 @@ const ImagePickerComponent: React.FC<ImagePickerProps> = ({redirectPath, dissmis
 		try {
 			const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
 			if (!permissionResult.granted) {
-				Alert.alert('Permission required', 'Permission to access the camera is required.');
+				AppAlert.alert('Permission required', 'Permission to access the camera is required.');
 				return;
 			}
 
@@ -92,7 +93,7 @@ const ImagePickerComponent: React.FC<ImagePickerProps> = ({redirectPath, dissmis
 				});
 			}
 		} catch (error: any) {
-			Alert.alert('Camera Error', error?.message);
+			AppAlert.alert('Camera Error', error?.message);
 		}
 	}, []);
 

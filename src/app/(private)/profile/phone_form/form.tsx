@@ -7,11 +7,12 @@ import {CONSTANT, COUNTRIES} from '@/src/constants/values';
 import {useAuth} from '@/src/context/authContext';
 import {useTheme} from '@/src/context/themeContext';
 import {checkPhoneNumber, sendPhoneOTP} from '@/src/services/apiCalls';
+import {AppAlert} from '@/src/services/appAlert';
 import handleError from '@/src/services/errorHandler';
 import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
 import {useRouter} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
-import {Alert, Keyboard, KeyboardAvoidingView, Platform, Text, View} from 'react-native';
+import {Keyboard, KeyboardAvoidingView, Platform, Text, View} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -29,7 +30,7 @@ const PhoneUpdateScreen = () => {
 
 	const handleSubmit = () => {
 		if (phone === user?.phone) {
-			return Alert.alert('Message', 'Please Enter your new phone number.');
+			return AppAlert.alert('Message', 'Please Enter your new phone number.');
 		}
 		setChecking((prev) => (prev = true));
 		checkPhoneNumber(phone)
@@ -44,10 +45,10 @@ const PhoneUpdateScreen = () => {
 							},
 						});
 					})
-					.catch((error) => handleError(error, theme))
+					.catch((error) => handleError(error))
 					.finally(() => setSending((prev) => (prev = false)));
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setChecking(false));
 	};
 	useEffect(() => {

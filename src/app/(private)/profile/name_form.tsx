@@ -37,7 +37,7 @@ const NameForm = () => {
 				setUser({...user, fname: String(data.fname), lname: String(data.lname)});
 				router.back();
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setUpdating(false));
 	};
 	useEffect(() => {

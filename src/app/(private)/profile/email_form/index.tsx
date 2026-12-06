@@ -4,12 +4,12 @@ import {Colors} from '@/src/constants/theme';
 import {useAuth} from '@/src/context/authContext';
 import {useTheme} from '@/src/context/themeContext';
 import {checkEmail, sendEmailOTP} from '@/src/services/apiCalls';
+import {AppAlert} from '@/src/services/appAlert';
 import handleError from '@/src/services/errorHandler';
 import {useRouter} from 'expo-router';
 import {useColorScheme} from 'nativewind';
 import {memo, useEffect, useState} from 'react';
 import {
-	Alert,
 	Keyboard,
 	KeyboardAvoidingView,
 	Platform,
@@ -79,13 +79,13 @@ const ChangeEmailScreen = () => {
 	};
 	const handleSubmit = () => {
 		if (!isValid) return setError('Please enter a valid email address');
-		if (emailInput === user?.phone) return Alert.alert('Message', 'Please Enter your new email address.');
+		if (emailInput === user?.phone) return AppAlert.alert('Message', 'Please Enter your new email address.');
 
 		setChecking(true);
 		checkEmail(emailInput)
 			.then((checkRes) => {
 				setSending(true);
-				sendEmailOTP(emailInput)
+				sendEmailOTP(emailInput, 'UPDATE_EMAIL')
 					.then((res) => {
 						router.replace({
 							pathname: '/profile/email_form/verify_screen',
@@ -94,10 +94,10 @@ const ChangeEmailScreen = () => {
 							},
 						});
 					})
-					.catch((error) => handleError(error, theme))
+					.catch((error) => handleError(error))
 					.finally(() => setSending(false));
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setChecking(false));
 		// router.push('/profile/email_form/verify_screen');
 	};

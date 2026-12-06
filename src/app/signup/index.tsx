@@ -38,7 +38,7 @@ const SignUpScreen = () => {
 			.then((res) => {
 				signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setSending(false));
 	};
 

@@ -75,4 +75,7 @@ export type ThemeType = 'light' | 'dark';
 export type VerifyType = 'update-phone' | 'sign-in' | 'update-mail';
 
 export type CropPath = '/profile/crop_image' | '/signup/crop_image';
+
 export type CropBackPath = '/signup' | '/profile' | '/[img_uri]';
+
+export type OTP_PURPOSE = 'REGISTER' | 'LOGIN' | 'RESET_PASSWORD' | 'UPDATE_EMAIL';

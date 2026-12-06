@@ -1,6 +1,5 @@
 import {Axios} from 'axios';
-import {API_URL} from '../constants/config';
-import {NewMessage, UpdateUser} from '../constants/types';
+import {NewMessage, OTP_PURPOSE, UpdateUser} from '../constants/types';
 import {axiosPublic, axiosRefresh} from './requestConfig';
 
 export const getNewToken = async (refreshToken: string | null) => {
@@ -13,12 +12,11 @@ export const getNewToken = async (refreshToken: string | null) => {
 };
 
 export const sendPhoneOTP = async (phone: string) => {
-	console.log(API_URL);
 	return await axiosPublic.post(`auth/send-phone-otp`, {phone});
 };
 
-export const sendEmailOTP = async (email: string) => {
-	return await axiosPublic.post(`auth/send-mail-otp`, {email});
+export const sendEmailOTP = async (email: string, purpose: OTP_PURPOSE) => {
+	return await axiosPublic.post(`auth/send-email-otp`, {email, purpose});
 };
 
 export const checkPhoneNumber = async (phone: string) => {
@@ -31,6 +29,9 @@ export const checkEmail = async (email: string) => {
 
 export const verifyOTP = async (phone: string, otp: string) => {
 	return await axiosPublic.post(`auth/verify-otp`, {phone, otp});
+};
+export const verifyEmailOTP = async (otp: string, email: string, purpose: OTP_PURPOSE) => {
+	return await axiosPublic.post(`auth/verify-email-otp`, {otp, email, purpose});
 };
 
 export const signInCall = async (phone: string) => {

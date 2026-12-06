@@ -62,7 +62,7 @@ const ChatScreen = () => {
 				inputRef.current?.clear();
 				inputRef?.current?.focus();
 			})
-			.catch((error) => handleError(error, theme));
+			.catch((error) => handleError(error));
 		// eslint-disable-next-line
 	}, [user?.user_id, id, input, socket]);
 

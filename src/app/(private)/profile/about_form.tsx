@@ -70,7 +70,7 @@ const AboutForm = () => {
 				setUser({...user, about});
 				router.back();
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setUpdating(false));
 	};
 	return (

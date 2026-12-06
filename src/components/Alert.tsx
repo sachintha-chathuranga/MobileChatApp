@@ -5,7 +5,6 @@ import {AlertButton, AlertRequest, AppAlert} from '../services/appAlert';
 
 const AlertHost = () => {
 	const [alerts, setAlerts] = useState<AlertRequest[]>([]);
-	const {colorScheme} = useColorScheme();
 
 	useEffect(() => {
 		const handler = (request: AlertRequest) => {

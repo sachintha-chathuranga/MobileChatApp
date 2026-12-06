@@ -1,13 +1,21 @@
-import {sendEmailOTP, sendPhoneOTP, signInCall, userUpdateCall, verifyOTP} from '@/src/services/apiCalls';
+import {
+	sendEmailOTP,
+	sendPhoneOTP,
+	signInCall,
+	userUpdateCall,
+	verifyEmailOTP,
+	verifyOTP,
+} from '@/src/services/apiCalls';
 import {Link, useLocalSearchParams, useRouter} from 'expo-router';
 import React, {useEffect, useState} from 'react';
-import {Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInputProps, View} from 'react-native';
+import {Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInputProps, View} from 'react-native';
 import {CodeField, Cursor, useBlurOnFulfill, useClearByFocusCell} from 'react-native-confirmation-code-field';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {ThemeType, VerifyType} from '../constants/types';
+import {VerifyType} from '../constants/types';
 import {useAuth} from '../context/authContext';
 import {useTheme} from '../context/themeContext';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import {AppAlert} from '../services/appAlert';
 import handleError from '../services/errorHandler';
 import Loading from './Loading';
 import SubmitButton from './SubmitButton';
@@ -45,6 +53,29 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 	};
 	const handleSubmit = () => {
 		setVerifying(true);
+		if (type === 'update-mail') {
+			verifyEmailOTP(otp, param, 'UPDATE_EMAIL')
+				.then(async (res) => {
+					if (!user) return;
+					await userUpdateCall(axiosPrivate, {email: param})
+						.then((res) => {
+							setUser({...user, email: param});
+							AppAlert.alert('Success', 'Your email updated succesfully.', [
+								{
+									text: 'OK',
+									onPress: () => router.dismissTo('/(private)/profile'),
+								},
+							]);
+						})
+						.catch((error) => handleError(error));
+				})
+				.catch((error) => {
+					handleError(error);
+					setOtp('');
+				})
+				.finally(() => setVerifying(false));
+			return;
+		}
 		verifyOTP(param, otp)
 			.then(async (verifyRes) => {
 				switch (type) {
@@ -60,52 +91,28 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 									},
 								});
 							})
-							.catch((error) => handleError(error, theme));
+							.catch((error) => handleError(error));
 						break;
 					case 'update-phone':
 						if (!user) return;
 						await userUpdateCall(axiosPrivate, {phone: verifyRes.data})
 							.then((res) => {
 								setUser({...user, phone: verifyRes.data});
-								Alert.alert(
-									'Success',
-									'Your phone number changed succesfully.',
-									[
-										{
-											text: 'OK',
-											onPress: () => router.dismissTo('/(private)/profile'),
-										},
-									],
-									{userInterfaceStyle: theme as ThemeType}
-								);
+								AppAlert.alert('Success', 'Your phone number updated succesfully.', [
+									{
+										text: 'OK',
+										onPress: () => router.dismissTo('/(private)/profile'),
+									},
+								]);
 							})
-							.catch((error) => handleError(error, theme));
-						break;
-					case 'update-mail':
-						if (!user) return;
-						await userUpdateCall(axiosPrivate, {email: param})
-							.then((res) => {
-								setUser({...user, email: param});
-								Alert.alert(
-									'Success',
-									'Your email changed succesfully.',
-									[
-										{
-											text: 'OK',
-											onPress: () => router.dismissTo('/(private)/profile'),
-										},
-									],
-									{userInterfaceStyle: theme as ThemeType}
-								);
-							})
-							.catch((error) => handleError(error, theme));
+							.catch((error) => handleError(error));
 						break;
 					default:
 						break;
 				}
 			})
 			.catch((error) => {
-				handleError(error, theme);
+				handleError(error);
 				setOtp('');
 			})
 			.finally(() => setVerifying(false));
@@ -114,11 +121,11 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 	const resendOTP = () => {
 		setSending(true);
 		type === 'update-mail'
-			? sendEmailOTP(param)
-					.catch((error) => handleError(error, theme))
+			? sendEmailOTP(param, 'UPDATE_EMAIL')
+					.catch((error) => handleError(error))
 					.finally(() => setSending(false))
 			: sendPhoneOTP(param)
-					.catch((error) => handleError(error, theme))
+					.catch((error) => handleError(error))
 					.finally(() => setSending(false));
 	};
 

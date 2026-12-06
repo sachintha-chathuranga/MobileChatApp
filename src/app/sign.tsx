@@ -11,7 +11,6 @@ import CountryDrawer from '../components/CountryDrawer';
 import Loading from '../components/Loading';
 import PhoneInput from '../components/PhoneInput';
 import SubmitButton from '../components/SubmitButton';
-import {useTheme} from '../context/themeContext';
 import handleError from '../services/errorHandler';
 
 const SignInScreen = () => {
@@ -22,7 +21,6 @@ const SignInScreen = () => {
 	const [isValide, setIsValide] = useState(false);
 	const bottomSheetRef = useRef<BottomSheet>(null);
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-	const {theme} = useTheme();
 
 	const handleSubmit = () => {
 		setSending(true);
@@ -35,7 +33,7 @@ const SignInScreen = () => {
 					},
 				});
 			})
-			.catch((error) => handleError(error, theme))
+			.catch((error) => handleError(error))
 			.finally(() => setSending(false));
 	};
 	useEffect(() => {
