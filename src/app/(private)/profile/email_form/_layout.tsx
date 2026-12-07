@@ -2,10 +2,23 @@ import {Colors} from '@/src/constants/theme';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {Stack, useRouter} from 'expo-router';
 import {useColorScheme} from 'nativewind';
+import {Platform} from 'react-native';
 
 const PhoneFormLayout = () => {
 	const router = useRouter();
 	const {colorScheme} = useColorScheme();
+	const backButton =
+		Platform.OS === 'android' ? (
+			<MaterialIcons
+				color={colorScheme === 'dark' ? Colors.dark.txtcolor[100] : Colors.light.txtcolor[100]}
+				size={23}
+				name="arrow-back"
+				className="pr-4"
+				onPress={() => router.back()}
+			/>
+		) : (
+			<></>
+		);
 	return (
 		<Stack>
 			<Stack.Screen
@@ -13,15 +26,7 @@ const PhoneFormLayout = () => {
 				options={{
 					title: 'Change your email',
 					headerTitleAlign: 'left',
-					headerLeft: () => (
-						<MaterialIcons
-							color={colorScheme === 'dark' ? Colors.dark.txtcolor[100] : Colors.light.txtcolor[100]}
-							size={23}
-							name="arrow-back"
-							className="pr-4"
-							onPress={() => router.back()}
-						/>
-					),
+					headerLeft: () => backButton,
 					headerStyle: {
 						backgroundColor: colorScheme === 'dark' ? Colors.dark.bgcolor[100] : Colors.light.bgcolor[100],
 					},
