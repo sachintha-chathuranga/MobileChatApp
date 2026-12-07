@@ -1,6 +1,6 @@
 import {useColorScheme} from 'nativewind';
 import React, {useRef, useState} from 'react';
-import {Text, TextInput, View} from 'react-native';
+import {Platform, Text, TextInput, View} from 'react-native';
 import {Colors} from '../constants/theme';
 
 type NameInputProps = {
@@ -26,7 +26,7 @@ const NameInput: React.FC<NameInputProps> = ({onIputChange, input, placeholder, 
 	return (
 		<View className="w-full px-3">
 			<View
-				className={`px-3 rounded-md border-2 ${
+				className={`${Platform.OS === 'android' ? 'px-3' : 'p-3'} rounded-md border-2 ${
 					error ? 'border-red-500' : 'border-light-border-primary dark:border-dark-border-primary'
 				}`}
 			>

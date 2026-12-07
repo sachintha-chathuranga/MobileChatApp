@@ -5,7 +5,6 @@ import SubmitButton from '@/src/components/SubmitButton';
 import {Country} from '@/src/constants/types';
 import {CONSTANT, COUNTRIES} from '@/src/constants/values';
 import {useAuth} from '@/src/context/authContext';
-import {useTheme} from '@/src/context/themeContext';
 import {checkPhoneNumber, sendPhoneOTP} from '@/src/services/apiCalls';
 import {AppAlert} from '@/src/services/appAlert';
 import handleError from '@/src/services/errorHandler';
@@ -26,7 +25,6 @@ const PhoneUpdateScreen = () => {
 	const bottomSheetRef = useRef<BottomSheet>(null);
 	const {user} = useAuth();
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-	const {theme} = useTheme();
 
 	const handleSubmit = () => {
 		if (phone === user?.phone) {
@@ -68,7 +66,7 @@ const PhoneUpdateScreen = () => {
 				<KeyboardAvoidingView
 					style={{flex: 1}}
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-					keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 60}
+					keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 60}
 				>
 					{(checking || sending) && <Loading text={`${checking ? 'Cheking' : 'Sending'}`} />}
 					<View className={`px-8 flex-1 justify-between ${isKeyboardVisible ? 'pb-10' : 'pb-3'}`}>

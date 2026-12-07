@@ -53,9 +53,9 @@ const SignInScreen = () => {
 		<GestureHandlerRootView style={{flex: 1}}>
 			<SafeAreaView className="flex-1 bg-light-bgcolor-100 dark:bg-dark-bgcolor-100">
 				<KeyboardAvoidingView
-					style={isKeyboardVisible ? {flex: 1, paddingBottom: 10} : {flexGrow: 1, paddingBottom: 20}}
+					style={isKeyboardVisible || Platform.OS === 'ios' ? {flex: 1} : {flexGrow: 1, paddingBottom: 20}}
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-					keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+					keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 10}
 				>
 					{sending && <Loading text={'Sending'} />}
 					<View className={`px-6 flex-1 justify-between mt-10`}>

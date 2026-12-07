@@ -12,7 +12,6 @@ import {Image, ImageSource, Text, View, useWindowDimensions} from 'react-native'
 import {GestureDetector, GestureHandlerRootView, usePanGesture} from 'react-native-gesture-handler';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useTheme} from '../context/themeContext';
 import {AppAlert} from '../services/appAlert';
 import handleError from '../services/errorHandler';
 import {getImageUri} from '../services/store';
@@ -31,7 +30,6 @@ const ImageCropper = () => {
 	const imageUri = getImageUri();
 	const context = useImageManipulator(imageUri);
 	const axiosPrivate = useAxiosPrivate();
-	const {theme} = useTheme();
 
 	const IMAGE_CONTAINER_WIDTH = useMemo(() => width - 40, [width]);
 	const IMAGE_CONTAINER_HEIGHT = useMemo(() => height - 100, [height]);
@@ -135,7 +133,7 @@ const ImageCropper = () => {
 			const asset = await Asset.create(result.uri);
 			const savedImageUri = await asset.getUri();
 
-			if (user) {
+			if (user?.fname) {
 				const data: UpdateUser = {
 					profil_pic: savedImageUri,
 				};

@@ -3,7 +3,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {useRouter} from 'expo-router';
 import {useColorScheme} from 'nativewind';
 import React, {memo} from 'react';
-import {TextInput, View} from 'react-native';
+import {Platform, TextInput, View} from 'react-native';
 
 type SearchBarProps = {
 	value: string;
@@ -16,7 +16,9 @@ const SearchInputBar: React.FC<SearchBarProps> = ({value, onChangeText}) => {
 
 	return (
 		<View className="px-1 bg-light-bgcolor-100 dark:bg-dark-bgcolor-100">
-			<View className="bg-light-inputbg px-3 rounded-full flex-row items-center gap-1 dark:bg-dark-inputbg">
+			<View
+				className={`bg-light-inputbg ${Platform.OS === 'android' ? 'px-3' : 'p-3'}  rounded-full flex-row items-center gap-1 dark:bg-dark-inputbg`}
+			>
 				<MaterialIcons
 					color={colorScheme === 'dark' ? Colors.dark.txtcolor[100] : Colors.light.txtcolor[100]}
 					size={23}

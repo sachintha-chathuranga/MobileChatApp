@@ -13,7 +13,6 @@ import {CodeField, Cursor, useBlurOnFulfill, useClearByFocusCell} from 'react-na
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {VerifyType} from '../constants/types';
 import {useAuth} from '../context/authContext';
-import {useTheme} from '../context/themeContext';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import {AppAlert} from '../services/appAlert';
 import handleError from '../services/errorHandler';
@@ -41,7 +40,6 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 	const axiosPrivate = useAxiosPrivate();
 	const textToShow = type === 'update-mail' ? 'email' : 'phone number';
-	const {theme} = useTheme();
 
 	const validateInput = (text: string) => {
 		text.length === CELL_COUNT ? setIsValide(true) : setIsValide(false);
@@ -82,13 +80,11 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 					case 'sign-in':
 						await signInCall(verifyRes.data)
 							.then((res) => {
-								if (res.data.user.fname)
+								if (res.data.accessToken)
 									return signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
+								setUser(res.data.user);
 								router.replace({
 									pathname: `/signup`,
-									params: {
-										user_id: res.data.user.user_id,
-									},
 								});
 							})
 							.catch((error) => handleError(error));
@@ -141,9 +137,9 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 	return (
 		<SafeAreaView className="flex-1 bg-light-bgcolor-100 dark:bg-dark-bgcolor-100">
 			<KeyboardAvoidingView
-				style={isKeyboardVisible ? {flex: 1} : {flexGrow: 1, paddingBottom: 20}}
+				style={isKeyboardVisible || Platform.OS === 'ios' ? {flex: 1} : {flexGrow: 1, paddingBottom: 20}}
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-				keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 10}
+				keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 10}
 			>
 				{(sending || verifying) && <Loading text={`${sending ? 'Sending' : 'Verifying'}`} />}
 				<View className={`px-6 flex-1 justify-between mt-10`}>

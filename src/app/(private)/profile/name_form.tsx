@@ -3,7 +3,6 @@ import NameInput from '@/src/components/NameInput';
 import SubmitButton from '@/src/components/SubmitButton';
 import {UpdateUser} from '@/src/constants/types';
 import {useAuth} from '@/src/context/authContext';
-import {useTheme} from '@/src/context/themeContext';
 import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import {userUpdateCall} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
@@ -20,7 +19,6 @@ const NameForm = () => {
 	const [updating, setUpdating] = useState(false);
 	const [isValid, setIsValid] = useState(false);
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-	const {theme} = useTheme();
 
 	const handleSubmit = () => {
 		if (!user) return;
@@ -54,7 +52,7 @@ const NameForm = () => {
 			<KeyboardAvoidingView
 				style={{flex: 1}}
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-				keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 60}
+				keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 60}
 			>
 				{updating && <Loading text="Updating..." />}
 				<View className={`px-6 flex-1 justify-between pt-3 ${isKeyboardVisible ? 'pb-10' : 'pb-3'}`}>

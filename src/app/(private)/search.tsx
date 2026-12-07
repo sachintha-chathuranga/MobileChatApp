@@ -25,7 +25,7 @@ const SearchScreen = () => {
 			<KeyboardAvoidingView
 				style={isKeyboardVisible ? {flex: 1} : {flexGrow: 1}}
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-				keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+				keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 0}
 			>
 				<SearchInputBar value={searchInput} onChangeText={setSearchInput} />
 				<FlatList

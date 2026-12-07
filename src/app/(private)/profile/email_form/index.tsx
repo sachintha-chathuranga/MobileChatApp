@@ -116,7 +116,7 @@ const ChangeEmailScreen = () => {
 			<KeyboardAvoidingView
 				style={{flex: 1}}
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-				keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 60}
+				keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 60}
 			>
 				{(checking || sending) && <Loading text={`${checking ? 'Cheking' : 'Sending'}`} />}
 				<View className={`flex-1 justify-between px-8 ${isKeyboardVisible ? 'pb-10' : 'pb-3'}`}>
@@ -127,7 +127,7 @@ const ChangeEmailScreen = () => {
 						</Text>
 						<View>
 							<View
-								className={`mx-2 px-2 rounded-md border-2 ${
+								className={`mx-2 ${Platform.OS === 'android' ? 'px-3' : 'p-3'} rounded-md border-2 ${
 									error ? 'border-red-500' : 'border-light-border-primary dark:border-dark-border-primary'
 								}`}
 							>
