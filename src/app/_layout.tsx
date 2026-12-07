@@ -41,12 +41,14 @@ function RootNavigator() {
 		<Stack>
 			<Stack.Protected guard={!Boolean(user)}>
 				<Stack.Screen name="index" options={{headerShown: false, animation: 'none'}} />
-				<Stack.Screen name="sign" options={{headerShown: false, animation: 'none'}} />
-				<Stack.Screen name="verify" options={{headerShown: false, animation: 'none'}} />
-				<Stack.Screen name="signup" options={{headerShown: false, animation: 'none'}} />
+				<Stack.Screen name="sign" options={{headerShown: false, animation: 'fade'}} />
+				<Stack.Screen name="verify" options={{headerShown: false, animation: 'fade'}} />
 			</Stack.Protected>
-			<Stack.Protected guard={Boolean(user)}>
-				<Stack.Screen name="(private)" options={{headerShown: false, animation: 'none'}} />
+			<Stack.Protected guard={Boolean(user) && !Boolean(user?.fname)}>
+				<Stack.Screen name="signup" options={{headerShown: false, animation: 'fade'}} />
+			</Stack.Protected>
+			<Stack.Protected guard={Boolean(user) && Boolean(user?.fname)}>
+				<Stack.Screen name="(private)" options={{headerShown: false, animation: 'fade'}} />
 			</Stack.Protected>
 		</Stack>
 	);
