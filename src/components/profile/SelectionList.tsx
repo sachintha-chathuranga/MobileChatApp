@@ -3,7 +3,7 @@ import {AboutItem} from '@/src/constants/types';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useColorScheme} from 'nativewind';
 import React, {memo, useState} from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, ScrollView, Text, View} from 'react-native';
 
 interface SelectionListProps {
 	options: AboutItem[];
@@ -20,12 +20,17 @@ const SelectionList: React.FC<SelectionListProps> = ({options, onSelect}) => {
 	};
 
 	return (
-		<View className="px-3">
+		<ScrollView
+			automaticallyAdjustKeyboardInsets={true}
+			showsVerticalScrollIndicator={false}
+			disableScrollViewPanResponder={true}
+			contentContainerClassName="py-2 px-2"
+		>
 			{options.map((item) => (
 				<Pressable
 					key={item.id}
 					onPress={() => handleSelected(item)}
-					className="flex-row items-center justify-between p-3"
+					className="flex-row items-center justify-between p-2"
 				>
 					<View className="flex-row items-center gap-3">
 						<Text className="text-2xl">{item.emoji}</Text>
@@ -41,7 +46,7 @@ const SelectionList: React.FC<SelectionListProps> = ({options, onSelect}) => {
 					)}
 				</Pressable>
 			))}
-		</View>
+		</ScrollView>
 	);
 };
 

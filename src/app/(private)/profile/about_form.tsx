@@ -1,4 +1,5 @@
 import Loading from '@/src/components/Loading';
+import SubmitButton from '@/src/components/SubmitButton';
 import EmojiKeyboard from '@/src/components/profile/EmojiKeyboard';
 import SelectionList from '@/src/components/profile/SelectionList';
 import {Colors} from '@/src/constants/theme';
@@ -8,12 +9,12 @@ import {useTheme} from '@/src/context/themeContext';
 import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import {userUpdateCall} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import BottomSheet from '@gorhom/bottom-sheet';
 import {useRouter} from 'expo-router';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View} from 'react-native';
-import {GestureHandlerRootView, ScrollView} from 'react-native-gesture-handler';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const options = [
@@ -27,13 +28,14 @@ const options = [
 const AboutForm = () => {
 	const router = useRouter();
 	const [input, setInput] = useState('');
-	const [showEmojiKeyboard, setShowEmojiKeyboard] = useState(false);
 	const [emoji, setEmoji] = useState('');
 	const inputRef = useRef(null);
 	const {theme} = useTheme();
 	const {user, setUser} = useAuth();
 	const axiosPrivate = useAxiosPrivate();
 	const [updating, setUpdating] = useState(false);
+	const bottomSheetRef = useRef<BottomSheet>(null);
+	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
 	useEffect(() => {
 		const [emoji, ...parts] = (user?.about ?? '').split('|');
@@ -46,14 +48,9 @@ const AboutForm = () => {
 		setInput(item.label);
 	}, []);
 
-	const toggleEmojiKeyboard = () => {
-		if (showEmojiKeyboard) {
-			setShowEmojiKeyboard(false);
-			inputRef.current?.focus();
-			return;
-		}
+	const expandEmojiKeyboard = () => {
 		Keyboard.dismiss();
-		setShowEmojiKeyboard(true);
+		bottomSheetRef.current?.expand();
 	};
 	// useCallback not use for this function
 	// because not any passing functions to child components or not using functions inside other hooks.
@@ -73,73 +70,74 @@ const AboutForm = () => {
 			.catch((error) => handleError(error))
 			.finally(() => setUpdating(false));
 	};
+	useEffect(() => {
+		const showSubscription = Keyboard.addListener('keyboardDidShow', () => setIsKeyboardVisible(true));
+
+		const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setIsKeyboardVisible(false));
+
+		return () => {
+			showSubscription.remove();
+			hideSubscription.remove();
+		};
+	}, []);
 	return (
 		<GestureHandlerRootView style={{flex: 1}}>
 			<SafeAreaView edges={['bottom']} className="flex-1 bg-light-bgcolor-100 dark:bg-dark-bgcolor-100">
 				<KeyboardAvoidingView
 					style={{flex: 1}}
-					enabled={!showEmojiKeyboard}
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-					keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 80}
+					keyboardVerticalOffset={Platform.OS === 'ios' ? 85 : 60}
 				>
 					{updating && <Loading text="Updating..." />}
-					<ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="always">
-						<View className="flex-row items-start gap-4 p-5">
-							<Pressable
-								className="rounded-lg justify-center p-1 items-center border text-center border-light-border-100 dark:border-dark-border-100"
-								onPress={toggleEmojiKeyboard}
-							>
-								{emoji === '' ? (
-									<MaterialIcons
-										color={theme === 'dark' ? Colors.dark.txtcolor[200] : Colors.light.txtcolor[200]}
-										size={24}
-										name="tag-faces"
+					<View className={`px-8 flex-1 justify-between ${isKeyboardVisible ? 'pb-10' : 'pb-3'}`}>
+						<View className="flex-1">
+							<View className="flex-row items-start gap-4 py-5">
+								<Pressable
+									className="rounded-lg justify-center p-1 items-center border text-center border-light-border-100 dark:border-dark-border-100"
+									onPress={expandEmojiKeyboard}
+								>
+									{emoji === '' ? (
+										<MaterialIcons
+											color={theme === 'dark' ? Colors.dark.txtcolor[200] : Colors.light.txtcolor[200]}
+											size={24}
+											name="tag-faces"
+										/>
+									) : (
+										<Text className="text-xl">{emoji}</Text>
+									)}
+								</Pressable>
+								<View className="flex-1 gap-4">
+									<TextInput
+										ref={inputRef}
+										cursorColor={'#4ade80'}
+										onChangeText={setInput}
+										className="text-light-txtcolor-100 border-b-2 border-light-border-primary py-2 dark:border-dark-border-primary dark:text-dark-txtcolor-100"
+										value={input}
+										placeholder="What's happening?"
+										placeholderTextColor={theme === 'dark' ? Colors.dark.inputtxt : Colors.light.inputtxt}
+										underlineColorAndroid="transparent"
+										autoFocus
+										onFocus={() => bottomSheetRef.current?.close()}
 									/>
-								) : (
-									<Text className="text-xl">{emoji}</Text>
-								)}
-							</Pressable>
-							<View className="flex-1 gap-4">
-								<TextInput
-									ref={inputRef}
-									cursorColor={'#4ade80'}
-									onChangeText={setInput}
-									className="text-light-txtcolor-100 border-b-2 border-light-border-primary py-2 dark:border-dark-border-primary dark:text-dark-txtcolor-100"
-									value={input}
-									placeholder="What's happening?"
-									placeholderTextColor={theme === 'dark' ? Colors.dark.inputtxt : Colors.light.inputtxt}
-									underlineColorAndroid="transparent"
-									autoFocus
-									onFocus={() => setShowEmojiKeyboard(false)}
-								/>
-								<Text className="text-light-txtcolor-200 text-justify dark:text-dark-txtcolor-200">
-									Visible in chats to:
-									<Text className="font-semibold text-light-txtcolor-primary dark:text-dark-txtcolor-primary">
-										{' '}
-										My contacts
+									<Text className="text-light-txtcolor-200 text-justify dark:text-dark-txtcolor-200">
+										Visible in chats to:
+										<Text className="font-semibold text-light-txtcolor-primary dark:text-dark-txtcolor-primary">
+											{' '}
+											My contacts
+										</Text>
 									</Text>
+								</View>
+							</View>
+							<View className="flex-1 border-t border-light-border-100 dark:border-dark-border-100">
+								<Text className="font-semibold text-light-txtcolor-200 dark:text-dark-txtcolor-200 pt-2">
+									Select
 								</Text>
+								<SelectionList options={options} onSelect={setAbout} />
 							</View>
 						</View>
-
-						<View className="border-t border-light-border-100 dark:border-dark-border-100">
-							<Text className="font-semibold text-light-txtcolor-200 dark:text-dark-txtcolor-200 pl-4 pt-2">
-								Select
-							</Text>
-							<SelectionList options={options} onSelect={setAbout} />
-						</View>
-					</ScrollView>
-
-					<View className={`${showEmojiKeyboard ? 'mb-40' : 'relative'}`}>
-						<Pressable
-							disabled={updating}
-							onPress={handleSubmit}
-							className={`absolute ${updating ? 'z-0' : 'z-20'} -top-20 right-0 bg-light-bgcolor-primary dark:bg-dark-bgcolor-primary w-fit self-end p-3 m-3 rounded-xl `}
-						>
-							<MaterialCommunityIcons color={'white'} size={23} name="check" />
-						</Pressable>
-						{showEmojiKeyboard && <EmojiKeyboard editable={false} onEmojiSelect={setEmoji} />}
+						<SubmitButton text="Save" onSubmit={handleSubmit} />
 					</View>
+					<EmojiKeyboard onEmojiSelect={setEmoji} bottomSheetRef={bottomSheetRef} />
 				</KeyboardAvoidingView>
 			</SafeAreaView>
 		</GestureHandlerRootView>
