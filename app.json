@@ -4,7 +4,7 @@
 		"slug": "blisschat",
 		"version": "1.0.0",
 		"orientation": "portrait",
-		"icon": "./assets/images/app-icon.png",
+		"icon": "./assets/images/icon.png",
 		"scheme": "blisschat",
 		"userInterfaceStyle": "automatic",
 		"ios": {
@@ -12,9 +12,12 @@
 			"bundleIdentifier": "com.ranasinghe.mmsc.whatsapp"
 		},
 		"android": {
+			"googleServicesFile": "./google-services.json",
 			"adaptiveIcon": {
 				"backgroundColor": "#E6F4FE",
-				"foregroundImage": "./assets/images/app-icon.png"
+				"foregroundImage": "./assets/images/android-icon-foreground.png",
+				"backgroundImage": "./assets/images/android-icon-background.png",
+				"monochromeImage": "./assets/images/android-icon-monochrome.png"
 			},
 			"predictiveBackGestureEnabled": false,
 			"softwareKeyboardLayoutMode": "resize",
@@ -22,11 +25,12 @@
 		},
 		"web": {
 			"output": "server",
-			"favicon": "./assets/images/app-logo.png",
+			"favicon": "./assets/images/icon.png",
 			"bundler": "metro"
 		},
 		"plugins": [
 			"expo-router",
+			"expo-notifications",
 			[
 				"expo-splash-screen",
 				{

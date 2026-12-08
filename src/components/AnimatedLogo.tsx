@@ -16,7 +16,7 @@ export default function BlissChatLogoAnimation() {
 
 	useEffect(() => {
 		scale.value = withRepeat(
-			withSequence(withTiming(1.05, {duration: 1200}), withTiming(1, {duration: 1200})),
+			withSequence(withTiming(1.1, {duration: 1200}), withTiming(1, {duration: 1200})),
 			-1,
 			true
 		);
@@ -24,8 +24,8 @@ export default function BlissChatLogoAnimation() {
 
 	const logoStyle = useAnimatedStyle(() => ({
 		transform: [{scale: scale.value}],
-		width: 100,
-		height: 100,
+		width: 160,
+		height: 160,
 	}));
 
 	return (

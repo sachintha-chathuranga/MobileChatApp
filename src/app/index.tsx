@@ -13,7 +13,7 @@ export default function WelcomeScreen() {
 	return (
 		<SafeAreaView className="flex-1 gap-10 items-center justify-center bg-light-bgcolor-100 dark:bg-dark-bgcolor-100 px-6">
 			<View className="items-center">
-				<View className="mb-10">
+				<View className="mb-1">
 					<AnimatedChatLogo />
 				</View>
 				<Text className=" text-3xl text-light-txtcolor-title dark:text-dark-txtcolor-title">
@@ -37,7 +37,7 @@ export default function WelcomeScreen() {
 					.
 				</Text>
 			</View>
-			<SubmitButton text="Agrree & Continue" disable={false} onSubmit={() => router.replace('/sign')} />
+			<SubmitButton text="Agrree & Continue" disable={false} onSubmit={() => router.navigate('/sign')} />
 		</SafeAreaView>
 	);
 }
