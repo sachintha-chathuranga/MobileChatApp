@@ -1,4 +1,5 @@
 import {
+	registerFCMToken,
 	sendEmailOTP,
 	sendPhoneOTP,
 	signInCall,
@@ -16,6 +17,7 @@ import {useAuth} from '../context/authContext';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import {AppAlert} from '../services/appAlert';
 import handleError from '../services/errorHandler';
+import {registerForPushNotifications} from '../services/notificationService';
 import Loading from './Loading';
 import SubmitButton from './SubmitButton';
 const CELL_COUNT = 6;
@@ -79,9 +81,15 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 				switch (type) {
 					case 'sign-in':
 						await signInCall(verifyRes.data)
-							.then((res) => {
-								if (res.data.accessToken)
-									return signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
+							.then(async (res) => {
+								if (res.data.accessToken) {
+									const fcmToken = await registerForPushNotifications();
+									if (fcmToken) {
+										await registerFCMToken(axiosPrivate, fcmToken);
+									}
+									signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
+									return;
+								}
 								setUser(res.data.user);
 								router.replace({
 									pathname: `/signup`,

@@ -1,0 +1,29 @@
+{
+	"project_info": {
+		"project_number": "1015502677695",
+		"project_id": "blisschat-75071",
+		"storage_bucket": "blisschat-75071.firebasestorage.app"
+	},
+	"client": [
+		{
+			"client_info": {
+				"mobilesdk_app_id": "1:1015502677695:android:b2496a1d0ae9e4eb51080a",
+				"android_client_info": {
+					"package_name": "com.ranasinghe.mmsc.whatsapp"
+				}
+			},
+			"oauth_client": [],
+			"api_key": [
+				{
+					"current_key": "AIzaSyCHxflGIWZu7OjYiCcu-IIUHAtFisCLd68"
+				}
+			],
+			"services": {
+				"appinvite_service": {
+					"other_platform_oauth_client": []
+				}
+			}
+		}
+	],
+	"configuration_version": "1"
+}

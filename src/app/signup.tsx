@@ -1,10 +1,10 @@
 import {images} from '@/assets/images';
-import ImagePickDrawer from '@/src/components/drawer/ImagePickDrawer';
 import Loading from '@/src/components/Loading';
 import NameInput from '@/src/components/NameInput';
 import SubmitButton from '@/src/components/SubmitButton';
+import ImagePickDrawer from '@/src/components/drawer/ImagePickDrawer';
 import {useAuth} from '@/src/context/authContext';
-import {signUp} from '@/src/services/apiCalls';
+import {registerFCMToken, signUp} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
 import BottomSheet from '@gorhom/bottom-sheet';
 import {useLocalSearchParams} from 'expo-router';
@@ -12,6 +12,8 @@ import {useEffect, useRef, useState} from 'react';
 import {Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, View} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import {registerForPushNotifications} from '../services/notificationService';
 
 const SignUpScreen = () => {
 	const [sending, setSending] = useState(false);
@@ -21,12 +23,17 @@ const SignUpScreen = () => {
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 	const [isValid, setIsValid] = useState(false);
 	const {user, signIn} = useAuth();
+	const axiosPrivate = useAxiosPrivate();
 
 	const handleSubmit = () => {
 		if (!user?.user_id) return;
 		setSending(true);
 		signUp(user.user_id, input.trim(), img_uri)
-			.then((res) => {
+			.then(async (res) => {
+				const fcmToken = await registerForPushNotifications();
+				if (fcmToken) {
+					await registerFCMToken(axiosPrivate, fcmToken);
+				}
 				signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
 			})
 			.catch((error) => handleError(error))

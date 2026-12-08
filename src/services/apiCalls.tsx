@@ -1,4 +1,5 @@
 import {Axios} from 'axios';
+import {Platform} from 'react-native';
 import {NewMessage, OTP_PURPOSE, UpdateUser} from '../constants/types';
 import {axiosPublic, axiosRefresh} from './requestConfig';
 
@@ -8,6 +9,17 @@ export const getNewToken = async (refreshToken: string | null) => {
 		return res.data.access_token;
 	} catch (err: any) {
 		return null;
+	}
+};
+
+export const registerFCMToken = async (axiosPrivate: Axios, fcmToken: string) => {
+	try {
+		await axiosPrivate.post('notifications/register-token', {
+			token: fcmToken,
+			platform: Platform.OS,
+		});
+	} catch (error) {
+		console.log(error);
 	}
 };
 
