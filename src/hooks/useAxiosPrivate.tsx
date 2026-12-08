@@ -6,17 +6,17 @@ import {router} from 'expo-router';
 import {useEffect} from 'react';
 import {useSocket} from '../context/socketContext';
 
-let promissRequest:Promise<string | null> | null = null
+let promissRequest: Promise<string | null> | null = null;
 
 const useAxiosPrivate = () => {
-	const {accessToken, refreshToken, signOut, setAccessToken} = useAuth();
+	const {accessTokenRef, updateAccessToken, refreshToken, signOut} = useAuth();
 	const {disconnectSocket} = useSocket();
 
 	useEffect(() => {
 		const requestIntercept = axiosPublic.interceptors.request.use(
 			(config: any) => {
 				if (!config.headers['Authorization']) {
-					config.headers['Authorization'] = `Bearer ${accessToken}`;
+					config.headers['Authorization'] = `Bearer ${accessTokenRef?.current}`;
 				}
 				return config;
 			},
@@ -30,13 +30,13 @@ const useAxiosPrivate = () => {
 				if (err?.response?.status === 403 && !prevRequest?.sent) {
 					prevRequest.sent = true;
 					if (!promissRequest) {
-						promissRequest = getNewToken(refreshToken).finally(()=> {
+						promissRequest = getNewToken(refreshToken).finally(() => {
 							promissRequest = null;
 						});
 					}
 					const newAccessToken = await promissRequest;
 					if (newAccessToken) {
-						setAccessToken(newAccessToken);
+						updateAccessToken(newAccessToken);
 						prevRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
 						return axiosPublic(prevRequest);
 					}
@@ -54,7 +54,7 @@ const useAxiosPrivate = () => {
 			axiosPublic.interceptors.request.eject(requestIntercept);
 			axiosPublic.interceptors.response.eject(responseIntercept);
 		};
-	}, [accessToken, refreshToken, disconnectSocket]);
+	}, [refreshToken, disconnectSocket]);
 
 	return axiosPublic;
 };

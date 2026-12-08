@@ -30,11 +30,11 @@ const SignUpScreen = () => {
 		setSending(true);
 		signUp(user.user_id, input.trim(), img_uri)
 			.then(async (res) => {
+				signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
 				const fcmToken = await registerForPushNotifications();
 				if (fcmToken) {
 					await registerFCMToken(axiosPrivate, fcmToken);
 				}
-				signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
 			})
 			.catch((error) => handleError(error))
 			.finally(() => setSending(false));

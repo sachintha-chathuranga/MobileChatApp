@@ -1,4 +1,5 @@
 import {Axios} from 'axios';
+import * as Application from 'expo-application';
 import {Platform} from 'react-native';
 import {NewMessage, OTP_PURPOSE, UpdateUser} from '../constants/types';
 import {axiosPublic, axiosRefresh} from './requestConfig';
@@ -14,9 +15,11 @@ export const getNewToken = async (refreshToken: string | null) => {
 
 export const registerFCMToken = async (axiosPrivate: Axios, fcmToken: string) => {
 	try {
+		const deviceId = Application.getAndroidId();
 		await axiosPrivate.post('notifications/register-token', {
 			token: fcmToken,
 			platform: Platform.OS,
+			deviceId,
 		});
 	} catch (error) {
 		console.log(error);
@@ -60,9 +63,11 @@ export const postMessage = async (axiosPrivate: Axios, msg: NewMessage) => {
 
 export const logOutCall = async (userId: number) => {
 	try {
-		const res = await axiosPublic.put(`auth/mobile-sign-out`, {userId});
+		const deviceId = Application.getAndroidId();
+		const res = await axiosPublic.put(`auth/mobile-sign-out`, {userId, deviceId});
 		return res.status;
 	} catch (err) {
+		console.log(err);
 		return null;
 	}
 };

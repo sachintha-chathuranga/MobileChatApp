@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import {Platform} from 'react-native';
@@ -13,11 +14,15 @@ Notifications.setNotificationHandler({
 });
 
 export async function registerForPushNotifications() {
+	const isExpoGo = Constants.executionEnvironment === 'storeClient';
 	try {
 		if (!Device.isDevice) {
 			throw new Error('Push notifications require a physical device');
 		}
-
+		if (Platform.OS === 'android' && isExpoGo) {
+			console.log('FCM is unavailable in Android Expo Go');
+			return null;
+		}
 		const {status: existingStatus} = await Notifications.getPermissionsAsync();
 
 		let finalStatus = existingStatus;

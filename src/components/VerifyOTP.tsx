@@ -83,11 +83,11 @@ const VerifyOTP: React.FC<VerifyOTPProps> = ({type}) => {
 						await signInCall(verifyRes.data)
 							.then(async (res) => {
 								if (res.data.accessToken) {
-									const fcmToken = await registerForPushNotifications();
+									signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
+									let fcmToken = await registerForPushNotifications();
 									if (fcmToken) {
 										await registerFCMToken(axiosPrivate, fcmToken);
 									}
-									signIn(res.data.user, res.data.accessToken, res.data.refreshToken);
 									return;
 								}
 								setUser(res.data.user);

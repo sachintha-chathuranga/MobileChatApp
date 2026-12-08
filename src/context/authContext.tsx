@@ -1,6 +1,6 @@
 import {User} from '@/src/constants/types';
 import {useStorageState} from '@/src/hooks/useStorageState';
-import {createContext, useCallback, useContext, useState, type PropsWithChildren} from 'react';
+import {RefObject, createContext, useCallback, useContext, useRef, useState, type PropsWithChildren} from 'react';
 import {logOutCall} from '../services/apiCalls';
 
 const AuthContext = createContext<{
@@ -9,18 +9,20 @@ const AuthContext = createContext<{
 	user: User | null;
 	loadingUser: boolean;
 	refreshToken: string | null;
+	accessTokenRef: RefObject<string | null> | null;
 	accessToken: string | null;
-	setAccessToken: (token: string | null) => void;
+	updateAccessToken: (token: string | null) => void;
 	setUser: (user: User | null) => void;
 	isLogouting: boolean;
 }>({
 	signIn: () => null,
 	signOut: async () => null,
 	user: null,
-	loadingUser: false,
+	loadingUser: true,
 	refreshToken: null,
+	accessTokenRef: null,
 	accessToken: null,
-	setAccessToken: () => null,
+	updateAccessToken: () => null,
 	setUser: () => null,
 	isLogouting: false,
 });
@@ -36,24 +38,30 @@ export function useAuth() {
 
 export function AuthProvider({children}: PropsWithChildren) {
 	const [refreshToken, setRefreshToken, loadingRefreshToken, removeRefToken] = useStorageState<string>('REF_TOKEN');
-	const [accessToken, setAccessToken] = useState<string | null>(null);
 	const [user, setUser, loadingUser, removeUser] = useStorageState<User>('USER');
+	const [accessToken, setAccessToken] = useState<string | null>(null);
+	const accessTokenRef = useRef<string | null>(null);
 	const [isLogouting, setLogouting] = useState(false);
 
+	const updateAccessToken = (newToken: string | null) => {
+		accessTokenRef.current = newToken;
+		setAccessToken(newToken);
+	};
+
 	const signIn = useCallback((logedUser: User, accToken: string, refToken: string) => {
-		setAccessToken(accToken);
+		updateAccessToken(accToken);
 		setRefreshToken(refToken);
 		setUser(logedUser);
 	}, []);
 
 	const signOut = useCallback(async () => {
 		setLogouting(true);
-		return logOutCall(Number(user?.user_id)).then((data) => {
-			if (!data) return null;
+		return await logOutCall(Number(user?.user_id)).then((data) => {
 			setLogouting(false);
+			if (!data) return null;
 			removeUser();
 			removeRefToken();
-			setAccessToken(null);
+			updateAccessToken(null);
 			return data;
 		});
 	}, [user?.user_id]);
@@ -66,8 +74,9 @@ export function AuthProvider({children}: PropsWithChildren) {
 				user,
 				loadingUser,
 				refreshToken,
+				accessTokenRef,
 				accessToken,
-				setAccessToken,
+				updateAccessToken,
 				setUser,
 				isLogouting,
 			}}

@@ -9,7 +9,6 @@ import Loading from '../components/Loading';
 import {SocketProvider} from '../context/socketContext';
 import './global.css';
 import SplashScreenController from './splash';
-import { useNotifications } from '../hooks/useNotifications';
 
 export default function RootLayout() {
 	const colorScheme = useColorScheme();
@@ -32,7 +31,6 @@ export default function RootLayout() {
 
 // Create a new component that can access the SessionProvider context later.
 function RootNavigator() {
-	useNotifications();
 	const {user, loadingUser} = useAuth();
 
 	if (loadingUser) {

@@ -1,12 +1,11 @@
 import {SOCKET_URL} from '@/src/constants/config';
-import {PropsWithChildren, createContext, memo, useCallback, useContext, useEffect, useRef, useState} from 'react';
+import {PropsWithChildren, createContext, memo, useCallback, useContext, useEffect, useState} from 'react';
 import {Socket, io} from 'socket.io-client';
 import {useAuth} from './authContext';
 
 type SocketContextType = {
 	socket: Socket | null;
 	isConnected: boolean;
-	connectSocket: () => void;
 	disconnectSocket: () => void;
 };
 
@@ -21,21 +20,13 @@ export function useSocket() {
 }
 
 const SocketContextProvider: React.FC<PropsWithChildren> = ({children}) => {
-	const {user, accessToken} = useAuth();
+	const {accessTokenRef, accessToken} = useAuth();
 	const [socket, setSocket] = useState<Socket | null>(null);
 	const [isConnected, setIsConnected] = useState(false);
 
-	// Keep the latest token available to the socket
-	const tokenRef = useRef(accessToken);
-
-	useEffect(() => {
-		tokenRef.current = accessToken;
-	}, [accessToken]);
-
 	const connectSocket = useCallback(() => {
-		if (!accessToken) return;
-		console.log("connect Socket call")
-		console.log(socket?.connected)
+		if (!accessTokenRef?.current) return;
+
 		// Prevent duplicate connections
 		if (socket?.connected) return;
 
@@ -44,7 +35,7 @@ const SocketContextProvider: React.FC<PropsWithChildren> = ({children}) => {
 
 			auth: (callback) => {
 				callback({
-					token: tokenRef.current,
+					token: accessTokenRef.current,
 				});
 			},
 
@@ -71,7 +62,7 @@ const SocketContextProvider: React.FC<PropsWithChildren> = ({children}) => {
 
 		setSocket(newSocket);
 		newSocket.connect();
-	}, [accessToken]);
+	}, []);
 
 	const disconnectSocket = useCallback(() => {
 		if (!socket) return;
@@ -84,18 +75,12 @@ const SocketContextProvider: React.FC<PropsWithChildren> = ({children}) => {
 
 	// Connect when authenticated
 	useEffect(() => {
-		if (accessToken) {
+		if (!socket?.connected && accessTokenRef?.current) {
 			connectSocket();
-		} else {
-			disconnectSocket();
 		}
 	}, [accessToken]);
 
-	return (
-		<SocketContext.Provider value={{socket, isConnected, connectSocket, disconnectSocket}}>
-			{children}
-		</SocketContext.Provider>
-	);
+	return <SocketContext.Provider value={{socket, isConnected, disconnectSocket}}>{children}</SocketContext.Provider>;
 };
 
 export const SocketProvider = memo(SocketContextProvider);
