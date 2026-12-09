@@ -1,29 +1,9 @@
 import * as SecureStore from 'expo-secure-store';
 import {useCallback, useEffect, useState} from 'react';
 import {Platform} from 'react-native';
+import {clearStorageItemAsync, setStorageItemAsync} from '../services/store';
 
 type StorageState<T> = [T | null, (value: T | null) => void, boolean, () => void];
-
-export async function setStorageItemAsync(key: string, value: any | null) {
-	const stringValue = value ? JSON.stringify(value) : null;
-	if (Platform.OS === 'web') {
-		try {
-			if (stringValue === null) {
-				localStorage.removeItem(key);
-			} else {
-				localStorage.setItem(key, stringValue);
-			}
-		} catch (e) {
-			console.error('Local storage is unavailable:', e);
-		}
-	} else {
-		if (stringValue == null) {
-			await SecureStore.deleteItemAsync(key);
-		} else {
-			await SecureStore.setItemAsync(key, stringValue);
-		}
-	}
-}
 
 export function useStorageState<T>(key: string): StorageState<T> {
 	const [state, setState] = useState<T | null>(null);
@@ -40,22 +20,16 @@ export function useStorageState<T>(key: string): StorageState<T> {
 			}
 			// console.log(`Onload ${key}: ${value}`);
 			setState(value ? JSON.parse(value) : null);
+		} catch (e) {
+			console.error(e);
 		} finally {
 			setLoadingStorage(false);
 		}
 	}, [key]);
 
 	const clearStorage = useCallback(async () => {
-		try {
-			if (Platform.OS === 'web') {
-				localStorage.removeItem(key);
-			} else {
-				await SecureStore.deleteItemAsync(key);
-			}
-			setState(null);
-		} catch (error) {
-			console.log(error);
-		}
+		clearStorageItemAsync(key);
+		setState(null);
 	}, [key]);
 
 	useEffect(() => {

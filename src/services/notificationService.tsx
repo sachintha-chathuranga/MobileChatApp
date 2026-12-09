@@ -2,15 +2,25 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import {Platform} from 'react-native';
+import {getActiveChat} from './store';
 
 // Handle notifications received while the app is open.
 Notifications.setNotificationHandler({
-	handleNotification: async () => ({
-		shouldShowBanner: true,
-		shouldShowList: true,
-		shouldPlaySound: true,
-		shouldSetBadge: true,
-	}),
+	handleNotification: async (notification) => {
+		const data = notification.request.content.data;
+		const senderId = String(data?.senderId ?? '');
+		const currentChatId = getActiveChat();
+
+		// Don't show notification if the user
+		// is already viewing the sender's chat.
+		const isSameChat = currentChatId !== null && currentChatId === senderId;
+		return {
+			shouldShowBanner: !isSameChat,
+			shouldShowList: !isSameChat,
+			shouldPlaySound: !isSameChat,
+			shouldSetBadge: !isSameChat,
+		};
+	},
 });
 
 export async function registerForPushNotifications() {

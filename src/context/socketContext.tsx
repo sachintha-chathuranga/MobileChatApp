@@ -75,6 +75,8 @@ const SocketContextProvider: React.FC<PropsWithChildren> = ({children}) => {
 
 	// Connect when authenticated
 	useEffect(() => {
+		console.log('access token update or first mount');
+		console.log('socket connection status: ' + socket?.connect);
 		if (!socket?.connected && accessTokenRef?.current) {
 			connectSocket();
 		}

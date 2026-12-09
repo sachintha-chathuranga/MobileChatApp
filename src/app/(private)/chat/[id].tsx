@@ -5,14 +5,14 @@ import OutgoingMsg from '@/src/components/chat/OutgoingMsg';
 import {NewMessage} from '@/src/constants/types';
 import {useAuth} from '@/src/context/authContext';
 import {useSocket} from '@/src/context/socketContext';
-import {useTheme} from '@/src/context/themeContext';
 import useAxiosPrivate from '@/src/hooks/useAxiosPrivate';
 import useMessages from '@/src/hooks/useMessages';
 import {postMessage, readAllMessages} from '@/src/services/apiCalls';
 import handleError from '@/src/services/errorHandler';
-import {useLocalSearchParams} from 'expo-router';
+import {setActiveChat} from '@/src/services/store';
+import {useFocusEffect, useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {FlatList, Keyboard, KeyboardAvoidingView, Platform, TextInput, View} from 'react-native';
+import {FlatList, Keyboard, KeyboardAvoidingView, Platform, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const ChatScreen = () => {
@@ -22,10 +22,19 @@ const ChatScreen = () => {
 	const {user} = useAuth();
 	const {socket, isConnected} = useSocket();
 	const [input, setInput] = useState('');
-	const inputRef = useRef<TextInput>(null);
+	const inputRef = useRef<any>(null);
 	const axiosPrivate = useAxiosPrivate();
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-	const {theme} = useTheme();
+
+	useFocusEffect(
+		useCallback(() => {
+			setActiveChat(id as string);
+
+			return () => {
+				setActiveChat(null);
+			};
+		}, [id])
+	);
 
 	useEffect(() => {
 		readAllMessages(axiosPrivate, Number(id));
